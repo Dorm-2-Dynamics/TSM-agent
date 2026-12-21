@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Full TSM graph · TSM Agent</title>
+<style>
+:root{font:14px/1.5 system-ui,sans-serif;color:#172b46;background:#f5f7fc;--blue:#2655cc;--rule:#e0e7f1;--soft:#5c6f87}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}button,a,select{font:inherit;cursor:pointer;color:inherit}
+button,a{text-decoration:none;border:1px solid #d9e2ee;background:white;border-radius:8px;padding:7px 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,a:hover,select:hover{color:var(--blue);background:#f4f7ff;border-color:#b4c9fa}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #b2caff;outline-offset:1px}
+svg{display:block}svg.icon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+[hidden]{display:none!important}main{max-width:1520px;padding:24px 30px;margin:auto}header,.bar,.row,.actions,.sub,.fields{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.bar,.sub{justify-content:space-between}header{margin-bottom:20px}h1{font-size:22px;overflow-wrap:anywhere}
+.bar>*{min-width:0;max-width:100%}.fields{min-width:0}.tabs{max-width:100%}.tabs button{line-height:1.3}#heading,#desc,#movieTitle{overflow-wrap:anywhere}
+.brand{font-size:13px;letter-spacing:1px;font-weight:700;color:var(--blue);margin-bottom:5px}
+.micro{font-size:13px;color:var(--soft)}h2{font-size:16px}.sheet{background:white;border:1px solid var(--rule);border-radius:15px;overflow:hidden;box-shadow:0 3px 12px #18386105}
+.bar{padding:15px 18px;border-bottom:1px solid var(--rule)}.tabs{display:flex;background:#eef2f9;padding:4px;border-radius:10px;gap:2px}
+.tabs button{border:0;background:none;border-radius:7px;padding:7px 14px;color:#53657b;font-weight:600}
+.tabs button[aria-pressed=true]{color:var(--blue);background:white;box-shadow:0 1px 4px #17336519}
+select{padding:8px;border:1px solid #d9e2ee;border-radius:8px;background:#fff;max-width:100%;min-width:0;text-overflow:ellipsis}
+#videoSelect{max-width:min(290px,85vw)}.actions{gap:6px}.actions button,.actions a{height:36px;padding:6px 10px;font-size:13px}
+#fit{border-color:transparent;color:#3957a0;min-width:55px}.actions .divider{height:23px;width:1px;background:#dce4f0;margin:0 5px}
+#scroll{position:relative;overflow:auto;max-height:620px;background:#fbfcff;background-image:radial-gradient(#e2e9f4 .8px,transparent .85px);background-size:17px 17px}
+#canvas{margin:auto;padding:10px 0}#canvas>svg{width:100%;height:auto;overflow:visible}
+.hit,.wire{cursor:pointer;transition:opacity .13s}g.hit:hover>.panel,g.hit:focus>.panel,g.hit.chosen>.panel{stroke:#1e4fcc;stroke-width:3;filter:drop-shadow(0 3px 4px #214fbe25)}
+.hit:focus{outline:none}.wire:hover path:first-child,.wire.chosen path:first-child,.marked path:first-child{stroke:#275adc;stroke-width:3.5}
+.dim{opacity:.18}g.dim:hover{opacity:.9}
+.note{border-top:1px solid var(--rule);padding:12px 19px;background:#fff;display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap;justify-content:space-between;font-size:13px}
+#count{font-weight:bold;color:#314d72}
+#detail{border-top:1px solid var(--rule);padding:17px 19px 20px}.sub{margin-bottom:12px}#caption{margin:3px 0 0;overflow-wrap:anywhere}
+#members{display:grid;gap:9px;grid-template-columns:repeat(auto-fill,minmax(min(255px,100%),1fr))}
+.member{min-width:0;display:flex;align-items:stretch;background:#fff;border:1px solid #dfe6f0;border-radius:10px}
+.member:hover,.member:focus-within{border-color:#83a7f1;background:#f6f9ff}
+.member button{border:0;background:transparent;min-width:0;padding:10px;gap:10px;justify-content:flex-start;flex:1}
+.member .preview{padding:6px 12px;flex:none;border-left:1px solid #e0e7f1;color:var(--blue);border-radius:0 9px 9px 0}
+.member .preview:hover{background:#e6eeff}.member b{border-radius:7px;font-size:13px;color:#3750a4;background:#edf2ff;padding:6px 8px}
+.member span{overflow:hidden;text-align:left;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}
+.member small{display:block;color:#60718b;font-size:12px;font-weight:400;margin-top:2px;overflow:hidden;text-overflow:ellipsis}
+#clear{font-size:13px}dialog{padding:0;border:none;box-shadow:0 20px 60px #08153538;border-radius:15px;color:inherit;width:min(840px,96%);max-height:94vh;overflow:auto}
+dialog::backdrop{background:#0d1b34a6;backdrop-filter:blur(3px)}.content{padding:16px 18px 20px}
+#player{display:block;border-radius:10px;width:100%;max-height:min(52vh,var(--movie-height,52vh));aspect-ratio:16/9;background:#111d2e;object-fit:contain}
+#close{padding:5px;border-color:transparent}#close svg{width:21px;height:21px}
+#picker{flex:1}#movieName{font-size:13px;color:#556b86;overflow-wrap:anywhere}#desc{font-size:13px;margin-top:8px;color:var(--soft)}
+.content .row{margin-top:12px}.blue{background:var(--blue);border-color:var(--blue);color:white}
+#msg{color:#aa471f;margin:6px 0}#navigator{margin-top:15px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:8px}
+#navigator button{justify-content:flex-start;text-align:left;padding:9px 12px;overflow-wrap:anywhere;font-size:13px}
+#navigator span{font-weight:700;color:var(--blue);flex:none}
+html.embed{background:transparent}html.embed main{padding:0}html.embed header{display:none}
+html.embed dialog{max-height:min(96vh,var(--modal-height,96vh))}
+@media(max-width:850px){main{padding:12px}.bar{padding:12px}.note,#detail{padding:13px}.actions{gap:4px}.actions a,.actions button{padding:5px 8px}.tabs button{padding:6px 12px}
+#canvas{padding:4px 0}.content{padding:13px}#picker{width:100%;flex-basis:100%}.sub{align-items:flex-start}.sub>div{flex:1;min-width:0}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="brand">TSM AGENT / FULL TSM GRAPH</div><h1 id="name"></h1></div><a href="flows.zip" download>Download all graphs</a></header>
+<div class="sheet">
+  <div class="bar">
+    <div class="fields">
+      <div class="tabs" role="group" aria-label="Video scope"><button id="all">All videos</button><button id="single">Single video</button></div>
+      <select id="videoSelect" aria-label="Choose a video"></select>
+    </div>
+    <div class="actions">
+      <button id="minus" title="Zoom out" aria-label="Zoom out"></button><button id="fit" title="Fit to width">Fit</button><button id="plus" title="Zoom in" aria-label="Zoom in"></button>
+      <i class="divider"></i><a id="png" download>PNG</a><a id="svg" download>SVG</a>
+    </div>
+  </div>
+  <div id="scroll"><div id="canvas"></div></div>
+  <div class="note"><span id="count"></span><span id="hint" class="micro"></span></div>
+  <div id="detail">
+    <div class="sub"><div><h2 id="heading"></h2><p id="caption" class="micro"></p></div><button id="clear" hidden>Show all videos</button></div>
+    <div id="members"></div>
+    <div id="navigator" hidden></div>
+  </div>
+</div>
+</main>
+<dialog id="modal">
+ <div class="content">
+  <div class="sub"><div><h2 id="movieTitle"></h2><div id="movieName"></div></div><button id="close" aria-label="Close"></button></div>
+  <video id="player" controls playsinline preload="metadata"></video>
+  <div id="msg" role="status" hidden></div>
+  <div class="row"><select id="picker" aria-label="Choose a segment"></select><button id="replay" class="blue">Replay segment</button></div>
+  <p id="desc"></p>
+ </div>
+</dialog>
+<script type="application/json" id="dataset"><!--DATA--></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('dataset').textContent);
+/* PLAYBACK */
+const {videos,segments,levels:[graph],views:[figures]}=data;
+const shared=Object.values(graph.nodes).some(n=>n.node_id);
+const code=seg=>seg.node_id||seg.code;
+const params=new URLSearchParams(location.search);
+const embed=params.has('embed')&&window.parent!==window;
+if(embed)document.documentElement.classList.add('embed');
+const resize=()=>{if(embed)parent.postMessage({type:'tsm-flow-size',height:Math.ceil(document.querySelector('main').getBoundingClientRect().height)+3},location.protocol==='file:'?'*':location.origin)};
+new ResizeObserver(resize).observe(document.querySelector('main'));
+$('name').textContent=data.name;
+document.title=data.name+' · Full TSM graph';
+function make(tag,txt,cls){
+ const el=document.createElement(tag);el.textContent=txt||'';if(cls)el.className=cls;return el
+}
+const icons={play:'M7 4L20 12L7 20Z',close:'M6 6L18 18 M18 6L6 18',plus:'M5 12H19M12 5V19',minus:'M5 12H19',
+ all:'M3 12H7Q10 12 10 8T13 4H21M7 12Q10 12 10 16T13 20H21M17 1L21 4L17 7M17 17L21 20L17 23',
+ single:'M3 5H21V19H3ZM9 9L15 12L9 15Z',download:'M12 3V15M7 10L12 15L17 10M4 15V20H20V15'};
+function icon(name){
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('class','icon');svg.setAttribute('aria-hidden','true');
+ p.setAttribute('d',icons[name]);svg.append(p);return svg
+}
+for(const id of ['all','single','close','plus','minus'])$(id).prepend(icon(id));
+for(const id of ['png','svg'])$(id).prepend(icon('download'));
+const quantity=(n,noun)=>n+' '+noun+(n===1?'':'s');
+const pad=n=>String(n).padStart(2,'0');
+function fmt(t){const cs=Math.round(t*100);return pad(Math.floor(cs/6000))+':'+pad(Math.floor(cs/100)%60)+'.'+pad(cs%100)}
+function option(box,value,title){const el=make('option',title);el.value=String(value);box.append(el)}
+videos.forEach((v,i)=>option($('videoSelect'),i,pad(i+1)+'   '+v.name));
+let current=-1,chosen=0,zoom=1,filter=null,fitted=false;
+const canvas=$('canvas'),player=$('player'),modal=$('modal');
+let start=0,end=0,lastFrame=0,playToken=0;
+const span=seg=>fmt(seg.start)+' – '+fmt(seg.end);
+const view=()=>current<0?figures.overview:figures.videos[current];
+function setSize(factor,fit=false){
+ const width=view().width,space=$('scroll').clientWidth;
+ const standard=Math.max(Math.min(space,width*1.12),width*(current<0?.71:.685));
+ const full=Math.min(1,space/standard),lower=Math.min(.45,full);
+ fitted=fit;
+ zoom=fit?full:Math.max(lower,Math.min(3.5,factor));
+ canvas.style.width=Math.round(standard*zoom)+'px';
+ $('fit').textContent=zoom===1||fit?'Fit':Math.round(zoom*100)+'%';
+ $('minus').disabled=zoom<=lower;$('plus').disabled=zoom>=3.5;
+}
+$('minus').onclick=()=>setSize(zoom/1.25);$('plus').onclick=()=>setSize(zoom*1.25);
+$('fit').onclick=()=>{setSize(1,true);$('scroll').scrollLeft=0};
+window.addEventListener('resize',()=>setSize(zoom,fitted));
+function change(v){
+ const h='#'+(v<0?'all':'v'+(v+1));
+ if(location.hash===h)readHash();else location.hash=h;
+}
+$('videoSelect').onchange=()=>change(Number($('videoSelect').value));
+$('single').onclick=()=>change(chosen);$('all').onclick=()=>change(-1);
+function readHash(){
+ const m=/^#(all|v(\d+))(?:\/\d+)?$/.exec(location.hash);
+ let idx=m?Number(m[2])-1:-1;
+ current=idx>=0&&idx<videos.length?idx:-1;
+ if(current>=0)chosen=current;
+ render()
+}
+window.addEventListener('hashchange',readHash);
+async function selectSegment(i){
+ const seg=segments[i],file=videos[seg.video],token=++playToken;
+ $('picker').value=String(i);$('movieTitle').textContent=code(seg)+'  ·  '+seg.name;
+ $('movieName').textContent=file.name+' / '+span(seg)+' / '+(seg.end-seg.start).toFixed(2)+' s';
+ $('desc').textContent=seg.node_id
+    ?['Dynamics '+seg.dynamics_id,seg.description,seg.stage,'Original mode '+seg.code+' '+seg.tree_name,
+      seg.tree_description!==seg.description&&seg.tree_description].filter(Boolean).join(' · ')
+    :seg.stage+' · '+seg.description;
+ $('msg').hidden=true;$('replay').disabled=true;player.pause();
+ player.removeAttribute('src');player.poster=seg.first;player.load();
+ const src=await playbackURL(seg.video,seg.clip);
+ if(token!==playToken)return;
+ function unavailable(){
+   $('msg').textContent=!seg.clip&&!data.sources[seg.video]?relinkHint:
+     'This video could not be played. Keep the clips and source files in their original folders.';
+   $('msg').hidden=false;$('replay').disabled=true;
+   player.removeAttribute('src');player.load();
+ }
+ if(!src){unavailable();return}
+ $('replay').disabled=false;
+ start=seg.clip?0:seg.start;end=seg.clip?Infinity:seg.end;
+ lastFrame=Math.max(start,seg.pts?.[1]??(end-.04));
+ player.onloadedmetadata=()=>{if(token===playToken){player.currentTime=start;player.play().catch(()=>{})}};
+ player.onerror=()=>{if(token===playToken&&player.hasAttribute('src'))unavailable()};
+ player.src=src;player.load();
+}
+function openClip(i){
+ const seg=segments[i];
+ $('picker').replaceChildren();
+ for(const part of graph.paths[seg.video]){
+   const row=segments[part];option($('picker'),part,code(row)+' · '+row.name+'   '+span(row))
+ }
+ selectSegment(i);
+ if(embed&&window.frameElement){
+   const height=window.parent.innerHeight;
+   modal.style.setProperty('--movie-height',Math.floor(height*.49)+'px');
+   modal.style.setProperty('--modal-height',Math.max(180,height-85)+'px');
+ }
+ if(!modal.open)modal.showModal();
+ if(embed&&window.frameElement)window.frameElement.scrollIntoView({block:'center'});
+}
+function guard(){
+ if(!player.paused&&player.currentTime>=end){player.pause();player.currentTime=lastFrame}
+}
+player.ontimeupdate=guard;
+player.onplay=()=>{
+ if(player.currentTime<start||player.currentTime>=lastFrame-.001&&end!==Infinity)player.currentTime=start;
+ const token=playToken;
+ function step(){if(token!==playToken||player.paused)return;guard();requestAnimationFrame(step)}
+ if(end!==Infinity)step()
+};
+player.onseeking=()=>{
+ if(end===Infinity||!player.readyState)return;
+ if(player.currentTime<start-.005)player.currentTime=start;
+ else if(player.currentTime>end+.005)player.currentTime=lastFrame
+};
+$('replay').onclick=()=>{player.currentTime=start;player.play().catch(()=>{})};
+$('picker').onchange=()=>selectSegment(Number($('picker').value));
+$('close').onclick=()=>modal.close();
+modal.addEventListener('click',ev=>{if(ev.target===modal)modal.close()});
+modal.onclose=()=>{playToken++;player.pause();player.removeAttribute('src');player.load()};
+function contains(el,v){
+ const d=el.dataset;
+ return d.node?graph.nodes[d.node].members.includes(v):graph.edges[Number(d.edge)].members.includes(v)
+}
+function highlight(v){
+ for(const el of canvas.querySelectorAll('[data-node],[data-edge]')){
+   el.classList.toggle('dim',v!=null&&!contains(el,v));
+   el.classList.toggle('marked',v!=null&&contains(el,v));
+ }
+}
+function label(key){
+ if(key==='start')return 'Start';
+ if(key==='end')return 'End';
+ const entry=segments[graph.nodes[key].segments[0]];
+ return code(entry)+' '+entry.name
+}
+function showMembers(key=null,edgeIndex=null){
+ const edge=edgeIndex!=null?graph.edges[edgeIndex]:null;
+ filter=edge||graph.nodes[key]||null;
+ const ids=filter?filter.members:videos.map((_,i)=>i);
+ const header=edge?label(edge.source)+'  →  '+label(edge.target):key?label(key):'All videos';
+ $('heading').textContent=header+' · '+quantity(ids.length,'video');
+ $('clear').hidden=!filter;
+ $('caption').textContent=filter?'Select a filename to view the full path, or press Play to replay a segment.':'Hover over a video to highlight its path. Select the filename to inspect the first and last frames of each segment.';
+ if(filter?.node_id)$('caption').textContent='Dynamics '+filter.dynamics_id+' · '+filter.description+' · '+quantity(filter.segments.length,'segment')+' with observed previous and next nodes.';
+ for(const e of canvas.querySelectorAll('[data-node],[data-edge]')){
+   e.classList.toggle('chosen',key?e.dataset.node===key:edgeIndex!=null&&e.dataset.edge===String(edgeIndex))
+ }
+ $('members').replaceChildren();
+ const visits=new Map((key&&filter?.occurrences||[]).map(o=>[o.segment,o]));
+ for(const v of ids){
+  const path=graph.paths[v];
+  const parts=key==='start'?path.slice(0,1):key==='end'?path.slice(-1):
+      filter?filter.segments.filter(i=>segments[i].video===v):path;
+  // One card per actual visit. Never infer a route by branching out of a shared node.
+  for(const i of filter?parts:[path[0]]){
+   const row=make('div','','member'),btn=make('button'),num=make('b',pad(v+1)),txt=make('span',videos[v].name);
+   const sample=segments[i];
+   const info=filter&&sample?sample.code+'  ·  '+span(sample):path.map(j=>code(segments[j])).join(' → ');
+   txt.append(make('small',info));
+   const visit=visits.get(i);
+   if(visit){
+    const before=visit.previous==null?'Start':code(segments[visit.previous]);
+    const after=visit.next==null?'End':code(segments[visit.next]);
+    txt.append(make('small',before+' → '+code(sample)+' → '+after));
+   }
+   btn.title=Array.from(txt.childNodes,n=>n.textContent).join(' · ');btn.append(num,txt);btn.onclick=()=>change(v);
+   row.append(btn);
+   if(sample){
+    const preview=make('button','','preview');preview.append(icon('play'));
+    preview.setAttribute('aria-label','Play '+videos[v].name+' '+code(sample)+' '+span(sample));
+    preview.title='Play '+sample.name+' '+span(sample);preview.onclick=()=>openClip(i);row.append(preview)
+   }
+   row.onmouseenter=row.onfocusin=()=>highlight(v);row.onmouseleave=row.onfocusout=()=>highlight(null);
+   $('members').append(row)
+  }
+ }
+}
+$('clear').onclick=()=>showMembers();
+function render(){
+ if(modal.open)modal.close();
+ const v=view(),all=current<0;
+ $('all').setAttribute('aria-pressed',String(all));$('single').setAttribute('aria-pressed',String(!all));
+ $('videoSelect').value=String(chosen);$('videoSelect').hidden=all;
+ $('members').hidden=!all;$('navigator').hidden=all;$('clear').hidden=true;
+ for(const ext of ['png','svg']){
+  $(ext).href=v.src+'.'+ext;
+  $(ext).download=(all?'tsm-graph':videos[current].name)+'.'+ext
+ }
+ // SVG originates from the exporter. All user and model strings in it are XML escaped.
+ canvas.innerHTML=v.svg;setSize(1,all);$('scroll').scrollLeft=0;$('scroll').scrollTop=0;
+ for(const el of canvas.querySelectorAll('[data-node],[data-edge],[data-part]')){
+  const d=el.dataset;
+  el.onclick=()=>{if(d.part!=null)openClip(Number(d.part));else if(d.node)showMembers(d.node);else showMembers(null,Number(d.edge))};
+  el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick()}}
+ }
+ if(all){
+  const count=Object.keys(graph.nodes).filter(k=>k!=='start'&&k!=='end').length;
+  const parts=graph.paths.reduce((total,path)=>total+path.length,0);
+  const transitions=graph.edges.filter(e=>e.source!=='start'&&e.target!=='end').length;
+  $('count').textContent=[quantity(videos.length,'video'),quantity(parts,'leaf segment'),quantity(count,'mode'),quantity(transitions,'transition')].join(' / ');
+  $('hint').textContent=shared?'Edge labels count videos. Select a node to see its neighbors in each video, or open a single video to follow its full path.':'Edge labels count videos. Select a node or an edge label to see the matching videos.';
+  showMembers();
+ }else{
+  const path=graph.paths[current];
+  $('count').textContent=quantity(path.length,'segment')+' / '+videos[current].duration.toFixed(2)+' s';
+  $('hint').textContent='Each card shows the first frame on the left and the last on the right. Select a mode to play the segment.';
+  $('heading').textContent=videos[current].name;
+  $('caption').textContent=path.length?segments[path[0]].task:'No mode segments available.';
+  $('navigator').replaceChildren();
+  path.forEach((i,j)=>{
+    const s=segments[i],btn=make('button');
+    btn.append(icon('play'),make('span',pad(j+1)),document.createTextNode((s.node_id?s.node_id+' · ':'')+s.name));
+    btn.title=span(s);btn.onclick=()=>openClip(i);$('navigator').append(btn)
+  })
+ }
+ resize()
+}
+readHash();
+</script>
+</body></html>

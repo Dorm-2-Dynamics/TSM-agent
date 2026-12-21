@@ -1,0 +1,18 @@
+{
+  "name": "tsm-agent-ui",
+  "private": true,
+  "scripts": {
+    "build": "tsc --noEmit && node build.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "0.468.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.18",
+    "@types/react-dom": "18.3.5",
+    "esbuild": "0.25.12",
+    "typescript": "5.8.3"
+  }
+}

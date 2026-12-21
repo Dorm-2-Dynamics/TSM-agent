@@ -1,0 +1,39 @@
+# Keep credentials and local settings out of source control.
+.env
+.env.*
+.envrc
+*.csv
+*.CSV
+*.pem
+*.key
+*.p12
+*.pfx
+*.local
+credentials.*
+!frontend/src/credentials.tsx
+secrets.*
+.secrets/
+
+# Jobs, media and user-specific exports
+/data/
+/outputs/
+/Sample/
+/Sample */
+*.log
+*.zip
+
+# Dependencies and build caches. The compiled workbench ships with the source.
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+node_modules/
+.pnpm-store/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

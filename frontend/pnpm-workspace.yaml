@@ -1,0 +1,7 @@
+packages:
+  - '.'
+nodeLinker: hoisted
+storeDir: .store
+verifyDepsBeforeRun: false
+ignoreScripts: true
+

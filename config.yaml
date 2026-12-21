@@ -1,0 +1,26 @@
+model: qwen3.8-max
+# Extra jobs wait in the queue. max_concurrency limits parallel work within each job.
+max_parallel_jobs: 3
+max_concurrency: 4
+# Shared event review budget. Each request can include up to 250 Base64 images and the full event text.
+event_review_max_frames: 180
+# Default depth for Full analysis. Each job can specify 1 to 16 levels.
+max_depth: 8
+max_review_rounds: 2
+# Stop when no proposed split passes independent review. Set rounds to 0 to skip this step.
+split_review_rounds: 2
+split_review_max_frames: 144
+# Review adjacent boundaries within each trajectory before comparing modes across the task.
+mode_review_rounds: 3
+mode_review_max_frames: 144
+# Each round checks new pairs and rechecks shared nodes for counterexamples. Set rounds to 0 to skip global review.
+global_review_rounds: 3
+global_review_max_frames: 144
+max_auto_reviews: 6
+max_requests: 60
+thinking_budget: 1800
+timeout: 180
+quality:
+  fast: {fps: 1, width: 480, review_fps: 6}
+  standard: {fps: 2, width: 640, review_fps: 8}
+  fine: {fps: 4, width: 768, review_fps: 10}
